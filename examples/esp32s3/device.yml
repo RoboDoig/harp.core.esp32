@@ -1,0 +1,51 @@
+%YAML 1.1
+---
+# yaml-language-server: $schema=https://harp-tech.org/draft-02/schema/device.json
+#
+# Register map for the ESP32-S3 example firmware (examples/esp32s3/main/main.cpp).
+# The common Harp core registers (addresses 0-19) are implied and not listed here.
+# This example defines no application registers of its own; the registers below are
+# the harp.core.esp32 network transport extension (addresses 32-35), which every
+# device built on this core exposes. See docs/networking.md for full details.
+device: Esp32S3
+whoAmI: 1
+firmwareVersion: "0.1"
+hardwareTargets: "1.0"
+registers:
+  NetSsid:
+    address: 32
+    type: U8
+    length: 32
+    access: Write
+    description: "Wi-Fi SSID as a UTF-8/ASCII string, NUL-terminated and zero-padded (max 31 usable bytes). Writes must provide the full 32-byte payload. Persisted to NVS."
+  NetPassword:
+    address: 33
+    type: U8
+    length: 64
+    access: Write
+    description: "Wi-Fi password as a UTF-8/ASCII string, NUL-terminated and zero-padded (max 63 usable bytes). Writes must provide the full 64-byte payload. Reads always return 64 zero bytes. Persisted to NVS."
+  NetEndpoint:
+    address: 34
+    type: U8
+    length: 18
+    access: Write
+    description: "Host TCP endpoint the device connects to. Bytes 0-15: IPv6 address, or IPv4-mapped IPv6 address (e.g. ::ffff:192.0.2.10). Bytes 16-17: TCP port, unsigned little-endian. Persisted to NVS."
+  NetConfig:
+    address: 35
+    type: U8
+    access: Write
+    maskType: NetConfigFlags
+    description: "Network enable, status and command bits. The host writes the enable bits (0-1) together with APPLY or CLEAR; status bits (2-5) are set by the device and ignored on write. Persisted to NVS."
+bitMasks:
+  NetConfigFlags:
+    description: "Network configuration enable, status and command flags."
+    bits:
+      None: 0x00
+      EnableWifi: 0x01
+      EnableTcp: 0x02
+      StatusConfigValid: 0x04
+      StatusWifiUp: 0x08
+      StatusIpOk: 0x10
+      StatusTcpConnected: 0x20
+      Apply: 0x40
+      Clear: 0x80
